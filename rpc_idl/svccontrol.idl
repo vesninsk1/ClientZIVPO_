@@ -1,0 +1,13 @@
+// svccontrol.idl
+// RPC interface for stopping the Windows service via ALPC transport
+
+[
+    uuid(6BFFD098-A112-3610-9833-46C3F87E345A),
+    version(1.0)
+]
+interface ISvcControl
+{
+    // Called by GUI app to request service stop
+    // Returns 0 on success, non-zero on failure
+    long StopService([in] long requestingSessionId);
+}

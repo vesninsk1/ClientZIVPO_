@@ -1,14 +1,14 @@
+// traymanager.cpp
 #include "traymanager.h"
 #include "mainwindow.h"
-#include <QDebug>
+#include "servicebridge.h"
+
 #include <QSystemTrayIcon>
 #include <QMenu>
 #include <QApplication>
 #include <QIcon>
-#include <QStyle>
-#include <QPainter>
-#include <QFont>
-#include <QColor>
+#include <QDebug>
+#include <QCoreApplication>
 
 TrayManager::TrayManager(MainWindow *mainWindow, QObject *parent)
     : QObject(parent)
@@ -16,25 +16,24 @@ TrayManager::TrayManager(MainWindow *mainWindow, QObject *parent)
 {
     m_trayIcon = new QSystemTrayIcon(this);
 
-    // Иконка из ресурсов (prefix="/icons", файл appIcon.png)
-    QIcon icon("C:/ClientZIVPO/appIcon.png");
-    qDebug() << "Icon is null:" << icon.isNull();
+    QIcon icon(":/icons/appIcon.png");
+    qDebug() << "Tray icon is null:" << icon.isNull();
     m_trayIcon->setIcon(icon);
     m_trayIcon->setToolTip("ClientZIVPO");
 
-    // Контекстное меню (правая кнопка) — пункты 3, 4, 5
+    // Context menu (right-click)
     m_contextMenu = new QMenu();
     m_contextMenu->addAction("Открыть", this, &TrayManager::onOpen);
     m_contextMenu->addSeparator();
-    m_contextMenu->addAction("Выход",   this, &TrayManager::onExit);
+    // Requirement 4: "Выход" in tray menu → stop service
+    m_contextMenu->addAction("Выход", this, &TrayManager::onExit);
 
     m_trayIcon->setContextMenu(m_contextMenu);
 
-    // Левая кнопка мыши — пункт 2
     connect(m_trayIcon, &QSystemTrayIcon::activated,
             this, &TrayManager::onActivated);
 
-    m_trayIcon->show(); // пункт 1
+    m_trayIcon->show();
 }
 
 TrayManager::~TrayManager()
@@ -42,7 +41,6 @@ TrayManager::~TrayManager()
     delete m_contextMenu;
 }
 
-// Пункт 6 — пересоздаём иконку после перезапуска Explorer
 void TrayManager::restoreTray()
 {
     m_trayIcon->hide();
@@ -51,22 +49,20 @@ void TrayManager::restoreTray()
 
 void TrayManager::onActivated(QSystemTrayIcon::ActivationReason reason)
 {
-    // Левая кнопка мыши
-    if (reason == QSystemTrayIcon::Trigger) {
+    if (reason == QSystemTrayIcon::Trigger)
         onOpen();
-    }
 }
-
 void TrayManager::onOpen()
 {
-    if (m_mainWindow) {
-        m_mainWindow->show();
-        m_mainWindow->raise();
-        m_mainWindow->activateWindow();
-    }
-}
 
+    MainWindow *newWindow = new MainWindow();
+    newWindow->show();
+    newWindow->raise();
+}
+// Requirement 4: Tray "Выход" → send RPC stop request to service.
+// Service shows Secure Desktop confirmation; if confirmed, service
+// terminates all GUI apps (including us).
 void TrayManager::onExit()
 {
-    qApp->quit();
+    ServiceBridge::RequestStop();
 }

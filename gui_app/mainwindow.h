@@ -1,5 +1,5 @@
-#ifndef MAINWINDOW_H
-#define MAINWINDOW_H
+#pragma once
+// mainwindow.h
 
 #include <QMainWindow>
 
@@ -16,11 +16,12 @@ public:
     ~MainWindow();
 
 protected:
-    // Перехватываем закрытие окна — пункт 8
     void closeEvent(QCloseEvent *event) override;
+
+private slots:
+    // Requirement 3: "Выход" in main menu → stop service
+    void onMenuExit();
 
 private:
     Ui::MainWindow *ui;
 };
-
-#endif // MAINWINDOW_H

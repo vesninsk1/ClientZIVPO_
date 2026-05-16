@@ -1,6 +1,6 @@
-#ifndef TRAYMANAGER_H
-#define TRAYMANAGER_H
-
+#pragma once
+// traymanager.h
+#include <windows.h>
 #include <QObject>
 #include <QSystemTrayIcon>
 
@@ -15,18 +15,17 @@ public:
     explicit TrayManager(MainWindow *mainWindow, QObject *parent = nullptr);
     ~TrayManager();
 
-    // Вызывается когда Explorer пересоздал панель задач
     void restoreTray();
 
 private slots:
     void onActivated(QSystemTrayIcon::ActivationReason reason);
     void onOpen();
+    // Requirement 4: "Выход" in tray context menu → stop service
     void onExit();
 
-private:
-    QSystemTrayIcon *m_trayIcon;
-    QMenu           *m_contextMenu;
-    MainWindow      *m_mainWindow;
-};
 
-#endif // TRAYMANAGER_H
+private:
+    MainWindow        *m_mainWindow = nullptr;
+    QSystemTrayIcon   *m_trayIcon   = nullptr;
+    QMenu             *m_contextMenu = nullptr;
+};
